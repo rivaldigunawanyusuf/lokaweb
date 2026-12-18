@@ -181,9 +181,9 @@
 		<div class="space-y-4">
 			<div class="flex items-start gap-2.5 rounded-xl border border-success/30 bg-success-bg p-4 text-sm text-ink">
 				<CheckCircle2 class="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden="true" />
-				<div>
+				<div class="min-w-0">
 					<p class="font-semibold">Tautan aktif untuk publik</p>
-					<p class="mt-1 break-words text-xs text-ink-secondary">{fullUrl}</p>
+					<p class="mt-1 break-all text-xs text-ink-secondary">{fullUrl}</p>
 				</div>
 			</div>
 			<div class="space-y-2.5">

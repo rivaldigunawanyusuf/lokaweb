@@ -129,7 +129,7 @@
 			<div class="rounded-xl border border-success/30 bg-success-bg p-4 text-sm text-ink">
 				{mode === 'live' ? 'Pesanan tercatat! Jika WhatsApp belum terbuka otomatis, salin pesan berikut:' : 'Mode pratinjau: ini format pesan rapi yang diterima WhatsApp kamu.'}
 			</div>
-			<pre class="whitespace-pre-wrap rounded-xl border border-line bg-tonal p-4 font-sans text-sm text-ink">{previewText}</pre>
+			<pre class="whitespace-pre-wrap break-words rounded-xl border border-line bg-tonal p-4 font-sans text-sm text-ink">{previewText}</pre>
 		</div>
 	{:else if items.length === 0}
 		<p class="py-8 text-center text-sm text-ink-secondary">{isEn ? 'Your cart is empty.' : 'Keranjang masih kosong.'}</p>

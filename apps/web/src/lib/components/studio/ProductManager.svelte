@@ -269,7 +269,7 @@
 								name="productOriginalPrice"
 								type="text"
 								bind:value={originalPriceText}
-								placeholder="Opsional (mis. 35rb)"
+								placeholder="Opsional"
 								class="tabular-nums mt-1 min-h-[42px] w-full rounded-xl border border-control bg-canvas px-3 text-sm text-ink"
 							/>
 						</label>

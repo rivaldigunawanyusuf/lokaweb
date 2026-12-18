@@ -2,7 +2,7 @@
 
 Builder website otomatis yang sederhana, bersih, dan ramah pengguna non-teknis untuk UMKM, penyedia jasa lokal, serta eksportir Indonesia. Dibangun sebagai arsitektur produksi untuk **Web Application Competition Techcomfest 2027** (Sub-Tema 2: *Economy & Digital Empowerment* / SDG 8) dengan kesiapan pengembangan jangka panjang menjadi layanan SaaS nyata.
 
-Berbeda dari builder bergaya developer seperti Lovable atau v0 yang menuntut pemahaman istilah teknis, LokaWeb dirancang agar siapa pun cukup menulis cerita singkat tentang usahanya (atau memilih template siap pakai), mengubah teks, foto, dan harga langsung di atas pratinjau halaman, lalu langsung mendapatkan situs katalog WhatsApp, profil jasa, atau etalase ekspor dwibahasa ID/EN lengkap dengan formulir penawaran (RFQ).
+Berbeda dari builder bergaya developer seperti Lovable atau v0 yang menuntut pemahaman istilah teknis, LokaWeb dirancang agar siapa pun cukup menulis cerita singkat tentang usahanya (atau memilih salah satu gaya desain), mengubah teks, foto, dan harga langsung di atas pratinjau halaman, lalu langsung mendapatkan situs katalog WhatsApp, profil jasa, atau etalase ekspor dwibahasa ID/EN lengkap dengan formulir penawaran (RFQ).
 
 **Tautan Produksi Aktif:**
 - **Aplikasi Utama:** `https://lokaweb.rivaldigunawanyusuf.com`
@@ -83,7 +83,7 @@ Techcomfest/
 │           └── routes/
 │               ├── +layout.svelte
 │               ├── +page.server.ts
-│               ├── +page.svelte         # Landing page + Hero triptych + sidebar 9 template + GSAP ScrollTrigger
+│               ├── +page.svelte         # Landing page + Hero triptych + sidebar 9 contoh usaha + GSAP ScrollTrigger
 │               ├── desain/+page.svelte  # Galeri 10 desain siap pakai & pratinjau interaktif
 │               ├── mulai/+page.svelte   # Wizard 3 langkah + wireframe bersama & pratinjau langsung
 │               ├── studio/[id]/         # Studio visual mode ganda (Kanvas klik-langsung | Sidebar opsional)
@@ -131,7 +131,7 @@ LokaWeb membangun sistem identitas visual terpadu dengan dukungan penuh **Mode T
 
 1. **Landing Page Interaktif (`/`)**:
    - **Hero Story Bar & Triptych**: Judul `Plus Jakarta Sans` + *Newsreader* italic dengan input cerita 1 baris (`#hero-story-input` yang mengirim teks langsung ke `/mulai?story=...`), 3 contoh cepat (`Parfum Atelier`, `Kopi Gayo`, `Pantry & Bumbu`), serta tampilan bertumpuk 3 etalase (`Aroma Nusantara Lab`, `Kopi Gayo Nusantara`, `Karya Rasa Pantry`) yang bisa diklik untuk bertukar posisi ke kartu utama.
-   - **Showcase 9 Template (`#contoh`)**: Sidebar kiri sejajar tinggi berisi 9 contoh usaha di desktop (serta strip horizontal di ponsel/tablet) yang langsung memuat pratinjau `<SiteRenderer />` dalam mode Desktop maupun Ponsel, dilengkapi 4 ilustrasi editorial buatan Meta AI, perbandingan sebelum/sesudah WhatsApp, dampak SDG 8, dan rincian biaya.
+   - **Showcase 9 Gaya Website (`#contoh`)**: Sidebar kiri sejajar tinggi berisi 9 contoh usaha di desktop (serta strip horizontal di ponsel/tablet) yang langsung memuat pratinjau `<SiteRenderer />` dalam mode Desktop maupun Ponsel, dilengkapi 4 ilustrasi editorial buatan Meta AI, perbandingan sebelum/sesudah WhatsApp, dampak SDG 8, dan rincian biaya.
 2. **Wizard 3 Langkah (`/mulai`)**: Cukup tulis cerita singkat usaha atau pilih 1 dari 10 desain / 9 gaya tata letak yang sudah dilengkapi thumbnail wireframe (`LayoutWireframePreview.svelte`) dan modal pratinjau langsung. Kategori usaha, kota, provinsi, dan zona waktu (`WIB` / `WITA` / `WIT`) terdeteksi otomatis.
 3. **Studio Visual Mode Ganda (`/studio/[id]`)**:
    - **Mode Kanvas (Default)**: Menampilkan website penuh di tengah layar; pemilik cukup mengetuk judul, foto, produk, atau bagian mana pun untuk langsung mengubahnya lewat modal terpusat yang sederhana (`SectionEditModal`, `ProductManager`, `SectionManagerModal`).

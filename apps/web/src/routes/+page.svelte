@@ -673,7 +673,7 @@
 								Satu platform, 9 gaya website berbeda
 							</h2>
 							<p class="mt-2 max-w-xl text-[15px] text-ink-secondary">
-								Setiap template sudah memiliki gaya tampilan dan katalog berbeda. Pilih contoh usaha untuk melihat hasil aslinya.
+								Setiap gaya memiliki tampilan dan katalog berbeda. Pilih contoh usaha untuk melihat hasil aslinya.
 							</p>
 						</div>
 
