@@ -12,6 +12,7 @@ use uuid::Uuid;
 
 use crate::db::repo::claim_guest_sites;
 use crate::error::{AppError, AppResult};
+use crate::routes::client_ip_key;
 use crate::services::auth::{
     clear_session_cookie, create_session_cookie, get_actor, hash_password, verify_password,
 };
@@ -30,16 +31,6 @@ pub struct LoginBody {
     pub password: String,
 }
 
-fn client_key(headers: &HeaderMap, prefix: &str) -> String {
-    let ip = headers
-        .get("x-forwarded-for")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|s| s.split(',').next())
-        .unwrap_or("local")
-        .trim();
-    format!("{prefix}:{ip}")
-}
-
 pub async fn me(State(state): State<AppState>, jar: CookieJar) -> Json<serde_json::Value> {
     let actor = get_actor(&state.db, &jar).await;
     Json(json!({
@@ -54,7 +45,7 @@ pub async fn register(
     jar: CookieJar,
     Json(body): Json<RegisterBody>,
 ) -> AppResult<(StatusCode, CookieJar, Json<serde_json::Value>)> {
-    if !state.limiter.check(&client_key(&headers, "reg"), 10, Duration::from_secs(60)) {
+    if !state.limiter.check(&client_ip_key(&headers, "reg"), 10, Duration::from_secs(60)) {
         return Err(AppError::TooManyRequests("Terlalu banyak percobaan. Coba lagi sebentar.".into()));
     }
 
@@ -108,7 +99,7 @@ pub async fn login(
     jar: CookieJar,
     Json(body): Json<LoginBody>,
 ) -> AppResult<(CookieJar, Json<serde_json::Value>)> {
-    if !state.limiter.check(&client_key(&headers, "login"), 15, Duration::from_secs(60)) {
+    if !state.limiter.check(&client_ip_key(&headers, "login"), 15, Duration::from_secs(60)) {
         return Err(AppError::TooManyRequests("Terlalu banyak percobaan. Coba lagi sebentar.".into()));
     }
 

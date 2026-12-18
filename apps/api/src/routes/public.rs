@@ -8,18 +8,9 @@ use serde_json::{json, Value};
 
 use crate::db::repo::{create_inquiry, create_report, get_published_site_by_slug, increment_metric, list_demo_sites};
 use crate::error::{AppError, AppResult};
+use crate::routes::client_ip_key;
 use crate::services::presets::starter_templates;
 use crate::state::AppState;
-
-fn ip_key(headers: &HeaderMap, prefix: &str) -> String {
-    let ip = headers
-        .get("x-forwarded-for")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|s| s.split(',').next())
-        .unwrap_or("local")
-        .trim();
-    format!("{prefix}:{ip}")
-}
 
 pub async fn list_templates() -> Json<Value> {
     Json(json!({ "templates": starter_templates() }))
@@ -64,7 +55,7 @@ pub async fn submit_public_inquiry(
     Path(slug): Path<String>,
     Json(body): Json<PublicInquiryBody>,
 ) -> AppResult<(StatusCode, Json<Value>)> {
-    if !state.limiter.check(&ip_key(&headers, "inq"), 30, Duration::from_secs(60)) {
+    if !state.limiter.check(&client_ip_key(&headers, "inq"), 30, Duration::from_secs(60)) {
         return Err(AppError::TooManyRequests("Terlalu banyak kiriman. Coba lagi sebentar.".into()));
     }
 
@@ -110,7 +101,7 @@ pub async fn track_public_metric(
     Path(slug): Path<String>,
     Json(body): Json<TrackBody>,
 ) -> Json<Value> {
-    if state.limiter.check(&ip_key(&headers, "track"), 120, Duration::from_secs(60)) {
+    if state.limiter.check(&client_ip_key(&headers, "track"), 120, Duration::from_secs(60)) {
         let metric = if body.metric == "wa_click" { "wa_click" } else { "view" };
         let _ = increment_metric(&state.db, &slug, metric).await;
     }
@@ -130,7 +121,7 @@ pub async fn submit_report(
     Path(slug): Path<String>,
     Json(body): Json<ReportBody>,
 ) -> AppResult<Json<Value>> {
-    if !state.limiter.check(&ip_key(&headers, "rpt"), 10, Duration::from_secs(60)) {
+    if !state.limiter.check(&client_ip_key(&headers, "rpt"), 10, Duration::from_secs(60)) {
         return Err(AppError::TooManyRequests("Terlalu banyak laporan. Coba lagi nanti.".into()));
     }
     let site = get_published_site_by_slug(&state.db, &slug)

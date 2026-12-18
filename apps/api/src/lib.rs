@@ -197,4 +197,44 @@ mod tests {
         assert!(fashion.spec.products.iter().any(|p| p.badge == "diskon" && p.original_price > p.price));
         assert!(fashion.spec.products.iter().any(|p| p.badge == "terlaris"));
     }
+
+    #[test]
+    fn redacts_secrets_in_app_config_debug() {
+        use crate::config::AppConfig;
+
+        let cfg = AppConfig {
+            port: 8080,
+            database_url: "postgres://user:supersecretpass@127.0.0.1:5432/lokaweb".into(),
+            db_max_connections: 10,
+            meta_ai_api_key: Some("dummy_meta_secret_value".into()),
+            gemini_api_key: Some("dummy_gemini_secret_value".into()),
+            openai_api_key: None,
+            openrouter_api_key: Some("dummy_openrouter_secret_value".into()),
+            cookie_secure: true,
+            uploads_dir: "data/uploads".into(),
+        };
+        let rendered = format!("{cfg:?}");
+        assert!(rendered.contains("[REDACTED]"));
+        assert!(!rendered.contains("supersecretpass"));
+        assert!(!rendered.contains("dummy_meta_secret_value"));
+        assert!(!rendered.contains("dummy_gemini_secret_value"));
+        assert!(!rendered.contains("dummy_openrouter_secret_value"));
+    }
+
+    #[test]
+    fn client_ip_key_resists_forwarded_for_spoofing() {
+        use axum::http::{HeaderMap, HeaderValue};
+        use crate::routes::client_ip_key;
+
+        let mut headers = HeaderMap::new();
+        headers.insert("x-forwarded-for", HeaderValue::from_static("1.2.3.4, 198.51.100.22"));
+        headers.insert("x-real-ip", HeaderValue::from_static("203.0.113.9"));
+        assert_eq!(client_ip_key(&headers, "genimg"), "genimg:203.0.113.9");
+
+        headers.remove("x-real-ip");
+        assert_eq!(client_ip_key(&headers, "genimg"), "genimg:198.51.100.22");
+
+        headers.clear();
+        assert_eq!(client_ip_key(&headers, "genimg"), "genimg:local");
+    }
 }

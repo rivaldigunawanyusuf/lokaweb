@@ -15,22 +15,13 @@ use crate::db::repo::{
 };
 use crate::error::{AppError, AppResult};
 use crate::models::site_spec::{normalize_site_spec, SiteSpec};
+use crate::routes::client_ip_key;
 use crate::services::auth::{can_edit_site, ensure_guest_cookie, get_actor};
 use crate::services::generator::{apply_assist, generate_site_spec, GenerateSiteInput};
 use crate::services::html_export::generate_static_html;
 use crate::services::meta_ai::generate_image_meta_ai;
 use crate::services::nlp::{is_reserved_slug, moderate_site_spec, normalize_whatsapp, slugify};
 use crate::state::AppState;
-
-fn ip_key(headers: &HeaderMap, prefix: &str) -> String {
-    let ip = headers
-        .get("x-forwarded-for")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|s| s.split(',').next())
-        .unwrap_or("local")
-        .trim();
-    format!("{prefix}:{ip}")
-}
 
 pub async fn list_my_sites(State(state): State<AppState>, jar: CookieJar) -> AppResult<Json<Value>> {
     let actor = get_actor(&state.db, &jar).await;
@@ -44,7 +35,7 @@ pub async fn generate(
     jar: CookieJar,
     Json(input): Json<GenerateSiteInput>,
 ) -> AppResult<(StatusCode, CookieJar, Json<Value>)> {
-    if !state.limiter.check(&ip_key(&headers, "gen"), 20, Duration::from_secs(60)) {
+    if !state.limiter.check(&client_ip_key(&headers, "gen"), 20, Duration::from_secs(60)) {
         return Err(AppError::TooManyRequests("Terlalu banyak permintaan pembuatan situs. Tunggu sebentar.".into()));
     }
 
@@ -281,15 +272,27 @@ pub async fn generate_image(
     if !can_edit_site(&actor, &existing) {
         return Err(AppError::Forbidden("Kamu tidak memiliki akses.".into()));
     }
-    if !state.limiter.check(&ip_key(&headers, "genimg"), 10, Duration::from_secs(300)) {
-        return Err(AppError::TooManyRequests("Batas pembuatan foto sementara tercapai. Tunggu beberapa menit.".into()));
-    }
-    if body.subject.trim().len() < 3 {
+    let subject = body.subject.trim();
+    let subject_len = subject.chars().count();
+    if subject_len < 3 {
         return Err(AppError::BadRequest("Tulis deskripsi foto minimal 3 karakter.".into()));
     }
+    if subject_len > 200 {
+        return Err(AppError::BadRequest("Deskripsi foto maksimal 200 karakter.".into()));
+    }
+    if !state.limiter.check(&client_ip_key(&headers, "genimg"), 6, Duration::from_secs(600)) {
+        return Err(AppError::TooManyRequests("Batas pembuatan foto per perangkat tercapai. Tunggu 10 menit.".into()));
+    }
+    if !state.limiter.check(&format!("genimg-site:{id}"), 8, Duration::from_secs(600)) {
+        return Err(AppError::TooManyRequests("Batas pembuatan foto untuk situs ini tercapai. Tunggu 10 menit.".into()));
+    }
+    if !state.limiter.check("genimg-global", 40, Duration::from_secs(3600)) {
+        return Err(AppError::TooManyRequests("Layanan pembuatan foto AI sedang padat. Coba lagi sebentar.".into()));
+    }
 
+    let target = if body.target == "hero" { "hero" } else { "product" };
     let style = body.style.as_deref().unwrap_or(&existing.spec.design.layout_id);
-    let url = generate_image_meta_ai(&state.http, &state.config, &body.subject, &body.target, style).await?;
+    let url = generate_image_meta_ai(&state.http, &state.config, subject, target, style).await?;
     Ok(Json(json!({ "imageUrl": url, "provider": "meta-ai" })))
 }
 

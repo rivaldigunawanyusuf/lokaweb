@@ -1,6 +1,6 @@
 use std::env;
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct AppConfig {
     pub port: u16,
     pub database_url: String,
@@ -58,5 +58,28 @@ impl AppConfig {
             cookie_secure,
             uploads_dir,
         }
+    }
+}
+
+impl std::fmt::Debug for AppConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mask_opt = |v: &Option<String>| {
+            if v.is_some() {
+                Some("[REDACTED]")
+            } else {
+                None
+            }
+        };
+        f.debug_struct("AppConfig")
+            .field("port", &self.port)
+            .field("database_url", &"[REDACTED]")
+            .field("db_max_connections", &self.db_max_connections)
+            .field("meta_ai_api_key", &mask_opt(&self.meta_ai_api_key))
+            .field("gemini_api_key", &mask_opt(&self.gemini_api_key))
+            .field("openai_api_key", &mask_opt(&self.openai_api_key))
+            .field("openrouter_api_key", &mask_opt(&self.openrouter_api_key))
+            .field("cookie_secure", &self.cookie_secure)
+            .field("uploads_dir", &self.uploads_dir)
+            .finish()
     }
 }
